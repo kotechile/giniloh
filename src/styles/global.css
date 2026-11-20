@@ -385,6 +385,11 @@
   color: #262626 !important; /* Charcoal dark gray */
 }
 
+.article-body {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 .prose a,
 .article-body a {
   color: var(--accent) !important;
@@ -392,6 +397,8 @@
   text-decoration-color: rgba(75, 100, 120, 0.7) !important;
   text-decoration-thickness: 0.08em !important;
   text-underline-offset: 0.18em !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition:
     color 180ms ease,
     text-decoration-color 180ms ease,
