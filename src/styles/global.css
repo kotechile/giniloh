@@ -390,6 +390,23 @@
   word-break: break-word;
 }
 
+/* Lock article body scale so pasted CMS markup can never shrink prose copy.
+   Exempts calibrated micro-surfaces (hook, blockquotes, tables, code, captions, takeaways)
+   and never targets `span` so KaTeX math layout remains untouched. */
+.prose .article-body :is(p, li, ul, ol):not(
+  .article-hook *,
+  blockquote *,
+  table *,
+  pre *,
+  code *,
+  figcaption *,
+  .geo-key-takeaways *,
+  [data-geo-injected="key-takeaways"] *
+) {
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
 .prose a,
 .article-body a {
   color: var(--accent) !important;
