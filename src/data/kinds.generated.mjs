@@ -9,8 +9,8 @@
  * property owns. See docs/content-kinds-plan.md.
  */
 export const KIND_COUNTS = {
-	"news": 17,
-	"evergreen": 38,
+	"news": 32,
+	"evergreen": 51,
 	"review": 0
 };
 

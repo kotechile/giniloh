@@ -186,19 +186,6 @@ async function checkCrawlArtifacts() {
 	const hasRootCareerTool = locs.some((loc) => /\/calculators\/career-ai-resilience\/$/.test(loc));
 	if (hasRootCareerTool) ok('root /calculators/career-ai-resilience/ remains in sitemap');
 	else fail('root career calculator in sitemap', '/calculators/career-ai-resilience/ listed', 'absent');
-
-	for (const noindexPath of ['/calculators/career-ai-resilience/all-occupations/', '/calculators/career-ai-resilience/chief-executives/']) {
-		const r = await probe(noindexPath);
-		if (r.status !== 200) {
-			fail(`noindex check ${noindexPath}`, '200 with noindex, follow', `${r.status}`);
-			continue;
-		}
-		const hasNoindexFollow =
-			/<meta[^>]+name="robots"[^>]*content="noindex,\s*follow"/i.test(r.body) ||
-			/<meta[^>]+content="noindex,\s*follow"[^>]*name="robots"/i.test(r.body);
-		if (hasNoindexFollow) ok(`${noindexPath} serves noindex, follow`);
-		else fail(`${noindexPath} robots meta`, '<meta name="robots" content="noindex, follow">', 'missing');
-	}
 }
 
 /**
@@ -215,7 +202,10 @@ async function checkRedirects() {
 		['/home/about-us/', '/about/'],
 		// The two calculators that moved to aichieve.net in the split. They are still built into this
 		// site's dist, so a redirect that silently stopped firing would serve a stale copy here.
-		['/calculators/gpu-compute/', '/tools/gpu-compute/']
+		['/calculators/gpu-compute/', '/tools/gpu-compute/'],
+		// Pruned programmatic career occupation pages & A–Z index now 301 to the root calculator.
+		['/calculators/career-ai-resilience/all-occupations/', '/calculators/career-ai-resilience/'],
+		['/calculators/career-ai-resilience/chief-executives/', '/calculators/career-ai-resilience/']
 	];
 	for (const [from, expectedTarget] of cases) {
 		const r = await probe(from);

@@ -63,10 +63,9 @@ export const GET: APIRoute = async ({ site }) => {
 	// 4. Career AI Resilience occupation pages & A–Z index deliberately ABSENT.
 	//
 	// The 923 programmatic occupation pages and `/calculators/career-ai-resilience/all-occupations/`
-	// now carry `noindex, follow` so Google concentrates crawl budget and ranking signals on the
-	// root `/calculators/career-ai-resilience/` tool (included above via `calculatorTools`) and the
-	// core commercial calculators and guides. Listing `noindex` URLs in a sitemap conflicts with
-	// Google's crawl directives, so they are omitted here.
+	// have been pruned and 301-redirect to the root `/calculators/career-ai-resilience/` tool
+	// (included above via `calculatorTools`) so Google concentrates crawl budget and ranking signals
+	// on the core calculators and guides.
 
 	// 5. Article category hubs.
 	for (const category of categories) {
