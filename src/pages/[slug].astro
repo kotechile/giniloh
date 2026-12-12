@@ -7,7 +7,7 @@ import { getKeyStat } from '../lib/key-stats';
 import ToolRail from '../components/calculators/ToolRail.astro';
 
 export async function getStaticPaths() {
-  const posts = await fetchAllPosts(100);
+  const posts = await fetchAllPosts();
   return posts.map((post) => ({
     params: { slug: post.slug },
     props: { post },

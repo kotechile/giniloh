@@ -60,6 +60,7 @@ const description = `All ${entries.length.toLocaleString('en-US')} US occupation
 ---
 
 <BaseLayout title={`${title} | Gini Loh`} description={description}>
+	<meta slot="head" name="robots" content="noindex, follow" />
 	<link slot="head" rel="canonical" href={pageUrl} />
 	<JsonLd slot="head" data={breadcrumbSchema} />
 	<JsonLd slot="head" data={collectionSchema} />

@@ -163,13 +163,41 @@ async function checkCrawlArtifacts() {
 	}
 
 	// A noindex page listed in a sitemap asks Google to index a page that tells it not to. The
-	// calculator embeds are exactly that, and `src/pages/sitemap.xml.ts` builds its list from the
-	// calculator metadata plus the career page set, neither of which contains an embed route.
+	// calculator embeds and pruned programmatic career subpages are exactly that, and
+	// `src/pages/sitemap.xml.ts` excludes both while keeping the root `/calculators/career-ai-resilience/` tool.
 	const embed = await probe('/calculators/embed/money-flow/');
 	if (embed.status === 200) {
 		const declared = locs.some((loc) => loc.includes('/calculators/embed/'));
 		if (declared) fail('noindex embed pages excluded from sitemap', 'no /calculators/embed/ URLs', 'listed');
 		else ok('noindex embed pages excluded from sitemap');
+	}
+
+	const prunedCareerLocs = locs.filter((loc) => /\/calculators\/career-ai-resilience\/[^/]+\/?$/.test(loc));
+	if (prunedCareerLocs.length === 0) {
+		ok('noindex career subpages excluded from sitemap');
+	} else {
+		fail(
+			'noindex career subpages excluded from sitemap',
+			'no /calculators/career-ai-resilience/<slug>/ or /all-occupations/ URLs',
+			`${prunedCareerLocs.length} listed, e.g. ${prunedCareerLocs[0]}`
+		);
+	}
+
+	const hasRootCareerTool = locs.some((loc) => /\/calculators\/career-ai-resilience\/$/.test(loc));
+	if (hasRootCareerTool) ok('root /calculators/career-ai-resilience/ remains in sitemap');
+	else fail('root career calculator in sitemap', '/calculators/career-ai-resilience/ listed', 'absent');
+
+	for (const noindexPath of ['/calculators/career-ai-resilience/all-occupations/', '/calculators/career-ai-resilience/chief-executives/']) {
+		const r = await probe(noindexPath);
+		if (r.status !== 200) {
+			fail(`noindex check ${noindexPath}`, '200 with noindex, follow', `${r.status}`);
+			continue;
+		}
+		const hasNoindexFollow =
+			/<meta[^>]+name="robots"[^>]*content="noindex,\s*follow"/i.test(r.body) ||
+			/<meta[^>]+content="noindex,\s*follow"[^>]*name="robots"/i.test(r.body);
+		if (hasNoindexFollow) ok(`${noindexPath} serves noindex, follow`);
+		else fail(`${noindexPath} robots meta`, '<meta name="robots" content="noindex, follow">', 'missing');
 	}
 }
 
@@ -394,10 +422,9 @@ async function checkCanonicalAgreement() {
 
 	// Spread the sample across the page types rather than taking the first N, which are all hubs.
 	const buckets = [
-		locs.filter((l) => /\/career-ai-resilience\/[^/]+\/$/.test(l)),
-		locs.filter((l) => /\/calculators\/[^/]+\/$/.test(l) && !/career-ai-resilience/.test(l)),
-		locs.filter((l) => /^https?:\/\/[^/]+\/[^/]+\/$/.test(l)),
-		locs.filter((l) => /\/career-ai-resilience\/all-occupations\/$/.test(l))
+		locs.filter((l) => /\/calculators\/[^/]+\/$/.test(l)),
+		locs.filter((l) => /\/articles\/[^/]+\/$/.test(l)),
+		locs.filter((l) => /^https?:\/\/[^/]+\/[^/]+\/$/.test(l))
 	];
 	const sample = [];
 	for (const bucket of buckets) {

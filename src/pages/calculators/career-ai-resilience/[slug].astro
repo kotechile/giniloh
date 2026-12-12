@@ -208,6 +208,9 @@ const emerging = detail.emerging_tasks ?? [];
 	title={`${title} | Gini Loh`}
 	description={description}
 >
+	{/* Keep programmatic occupation pages live for direct visitors and backlinks, but deindex them
+	    so Google concentrates crawl and link equity on the root calculator and core commercial tools. */}
+	<meta slot="head" name="robots" content="noindex, follow" />
 	{/* The canonical is the URL this page is served at. It used to carry a stray `/occupations/`
 	    segment that no route has ever served, so all 1,016 occupation pages declared a canonical that
 	    returned 404 and Google dropped them. Build it from the entry's own path, not from a literal. */}

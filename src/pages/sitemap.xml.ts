@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { calculatorTools } from '../lib/calculators/metadata';
 import { getContentCategorySlugs } from '../lib/categories';
 import { fetchAllPosts } from '../lib/wordpress';
-import { CAREER_INDEX_PATH, publishedCareerEntries } from '../lib/careers';
 
 /**
  * The one sitemap this property serves.
@@ -21,7 +20,7 @@ import { CAREER_INDEX_PATH, publishedCareerEntries } from '../lib/careers';
  *     URL with `today` taught crawlers the field is noise, and they then ignore it sitewide.
  */
 
-const staticPaths = ['/', '/news/', '/calculators/', '/articles/', '/about/', '/author/gini-loh/', CAREER_INDEX_PATH];
+const staticPaths = ['/', '/news/', '/calculators/', '/articles/', '/about/', '/author/gini-loh/'];
 
 function urlEntry(site: URL, path: string, lastmod?: string) {
 	const loc = path.startsWith('http://') || path.startsWith('https://') ? path : new URL(path, site).toString();
@@ -61,14 +60,13 @@ export const GET: APIRoute = async ({ site }) => {
 		entries.push(urlEntry(baseUrl, tool.href));
 	}
 
-	// 4. Career AI Resilience occupation pages — the published subset only.
+	// 4. Career AI Resilience occupation pages & A–Z index deliberately ABSENT.
 	//
-	// `publishedCareerEntries()` is the same list `[slug].astro` builds from, so the 93 codes with no
-	// O*NET task inventory (no longer built) cannot leak in here, and the paths carry no
-	// `/occupations/` segment because the path is defined in exactly one place.
-	for (const entry of publishedCareerEntries()) {
-		entries.push(urlEntry(baseUrl, entry.path));
-	}
+	// The 923 programmatic occupation pages and `/calculators/career-ai-resilience/all-occupations/`
+	// now carry `noindex, follow` so Google concentrates crawl budget and ranking signals on the
+	// root `/calculators/career-ai-resilience/` tool (included above via `calculatorTools`) and the
+	// core commercial calculators and guides. Listing `noindex` URLs in a sitemap conflicts with
+	// Google's crawl directives, so they are omitted here.
 
 	// 5. Article category hubs.
 	for (const category of categories) {
